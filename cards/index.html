@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101326"><title>Crónicas del Abismo · Deckbuilder</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;--bg:#0d1021;--paper:#24243b;--gold:#ffd58f;--ink:#e9e9f7;--line:#4a4869}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}button{font:inherit;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.42;cursor:not-allowed}
+#app{height:100dvh;max-width:750px;margin:auto;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 22%,#29314a 0,#14152a 61%,#0c1020)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;border-bottom:1px solid #ffffff22;min-height:52px;background:#101426bd}
+.brand{font-weight:1000;font-size:15px;color:var(--gold);letter-spacing:.025em}.progress{font-size:12px;color:#c3c4da;text-align:right}.pill{border:1px solid #6b617e;background:#171b33;border-radius:9px;padding:5px 9px}
+#battle{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.arena{flex:1;min-height:180px;display:flex;align-items:center;justify-content:space-evenly;padding:12px 10px;gap:10px;position:relative}
+.fighter{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;width:45%;max-width:205px}
+.sprite{width:min(35vw,145px);height:min(35vw,145px);min-width:92px;min-height:92px;border-radius:30px;display:grid;place-items:center;font-size:clamp(57px,11vw,90px);position:relative;text-shadow:0 6px 18px #0008;box-shadow:inset 0 0 34px #ffffff15,0 22px 50px #0005;border:2px solid #ffffff2f}
+.hero .sprite{background:linear-gradient(145deg,#284b72,#15213f)}.foe .sprite{background:linear-gradient(140deg,#62405c,#28192d)}.sprite.hit{animation:hit .28s ease}.sprite.attack{animation:lunge .32s ease}
+@keyframes hit{25%{transform:translateX(11px);filter:brightness(2)}60%{transform:translateX(-9px)}}
+@keyframes lunge{35%{transform:scale(1.13) translateX(12px)}}
+.fighterName{font-weight:950;font-size:13px;text-align:center}.meter{height:13px;width:100%;border:1px solid #a5a3b555;background:#260d25;border-radius:10px;overflow:hidden;position:relative}
+.barFill{height:100%;background:linear-gradient(90deg,#d74f65,#f0887e);transition:width .25s}.hpText{font-size:12px;font-weight:800;color:#ffe4e9}.statuses{font-size:12px;color:#bde9f1;min-height:18px;text-align:center}
+.intent{border:1px solid #c9a4ff6a;background:#292040aa;border-radius:12px;padding:6px 10px;text-align:center;font-size:12px;color:#f4d4ff;max-width:100%}
+.enemyBubble{font-size:24px;font-weight:900;color:#ffb0d3}.vs{color:#e6d39b85;font-size:14px;font-weight:1000}
+.turnStatus{display:flex;align-items:center;justify-content:space-between;padding:8px 13px;border-block:1px solid #5c59715b;background:#151a2e;gap:8px;min-height:48px}
+.energy{font-size:15px;color:#ffdc8b;font-weight:950;white-space:nowrap}
+.log{font-size:12px;color:#c9cbe1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:center}
+.endTurn{background:linear-gradient(120deg,#eebd78,#bd844c);border:0;border-radius:11px;padding:10px 12px;color:#251625;font-weight:1000;white-space:nowrap;font-size:12px}
+.deckBar{display:flex;gap:11px;justify-content:center;padding:7px 8px;font-size:11px;color:#c7c8e2}
+#hand{display:flex;align-items:stretch;justify-content:center;gap:6px;padding:5px 7px 14px;min-height:176px;max-height:229px;overflow-x:auto;scrollbar-width:thin}
+.card{position:relative;flex:0 0 clamp(91px,22vw,132px);min-height:154px;display:flex;flex-direction:column;border:2px solid #7287b2;border-radius:14px;background:linear-gradient(160deg,#34547a,#1a273e);padding:8px 6px 9px;box-shadow:0 7px 15px #0006;text-align:center;color:white;transition:transform .12s,border-color .12s}
+.card:hover:not(:disabled){transform:translateY(-6px)}.card.skill{background:linear-gradient(160deg,#356d69,#1a3a41);border-color:#67bcad}.card.power{background:linear-gradient(160deg,#74518d,#342347);border-color:#bb88d5}.card.curse{background:#382636;border-color:#916380}
+.card.unplayable{filter:saturate(.55);opacity:.55}.cost{position:absolute;left:-5px;top:-7px;border-radius:50%;background:#f6cd78;color:#241a26;width:29px;height:29px;border:2px solid #faf3c2;display:grid;place-items:center;font-weight:950;font-size:16px}
+.cardIcon{font-size:clamp(32px,7vw,48px);margin:15px 0 4px}.cardName{font-weight:950;font-size:12px;line-height:1.1;min-height:27px}.cardDesc{font-size:10px;line-height:1.32;color:#e6ecf7;margin:auto 0}.cardTag{font-size:9px;letter-spacing:.06em;color:#d2d5e8;margin-top:6px}
+#overlay{position:absolute;inset:0;z-index:15;background:#0d1021eb;display:flex;align-items:center;justify-content:center;padding:15px;overflow-y:auto}
+#overlay.hidden{display:none}.modal{width:min(100%,450px);padding:24px 17px;border-radius:22px;background:linear-gradient(145deg,#30304c,#15192f);border:2px solid #8880a7;box-shadow:0 18px 80px #000b;text-align:center}
+.modal h1{font-size:clamp(25px,7vw,39px);line-height:1.05;color:var(--gold);margin:9px auto 15px}.modal p{color:#cecee2;line-height:1.42;font-size:14px}.choice{border:1px solid #8c86a7;background:#252c47;border-radius:13px;color:#f6f7ff;padding:12px 14px;min-height:46px;font-weight:900;width:100%;margin:5px 0}.choice.primary{background:linear-gradient(105deg,#ffe1a5,#dfab62);color:#281c29;border:0}.pickGrid{display:flex;justify-content:center;gap:7px;margin:16px 0}.pickGrid .card{min-height:190px;padding-top:16px}.pickGrid .card .cardDesc{font-size:11px}.small{font-size:12px;color:#aeb5cf}.rewardDescription{color:#aadbc6}
+#floatLayer{position:absolute;inset:0;pointer-events:none;z-index:12;overflow:hidden}.float{position:absolute;top:30%;left:50%;font-size:29px;font-weight:1000;color:#ffe9af;animation:pop 1s forwards;text-shadow:0 0 12px #000}.float.negative{color:#ff788b}
+@keyframes pop{from{transform:translate(-50%,30px) scale(.6);opacity:0}35%{transform:translate(-50%,-8px) scale(1.2);opacity:1}to{transform:translate(-50%,-60px) scale(1);opacity:0}}
+@media(max-height:680px){.arena{min-height:140px;padding:5px}.sprite{width:97px;height:97px;min-width:80px;min-height:80px}.card{min-height:138px}.cardIcon{font-size:30px;margin:8px 0 2px}#hand{min-height:144px;padding-bottom:6px}.turnStatus{min-height:43px}.top{min-height:43px;padding:5px 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"><header class="top"><div class="brand">✦ CRÓNICAS DEL ABISMO</div><div class="progress" id="progress">ACTO 1 · SALA 1/4</div></header>
+<section id="battle"><div class="arena"><div class="fighter hero"><div class="fighterName">🛡️ EXPLORADOR</div><div class="sprite" id="heroSprite">🧙</div><div class="meter"><div class="barFill" id="heroBar"></div></div><div class="hpText" id="heroHp"></div><div class="statuses" id="heroStatus"></div></div><div class="vs">VS</div><div class="fighter foe"><div class="fighterName" id="foeName">—</div><div class="intent" id="foeIntent"></div><div class="sprite" id="foeSprite">👺</div><div class="meter"><div class="barFill" id="foeBar"></div></div><div class="hpText" id="foeHp"></div><div class="statuses" id="foeStatus"></div></div></div>
+<div class="turnStatus"><div class="energy" id="energy">⚡ 3/3</div><div class="log" id="log">Juega tus cartas</div><button id="endTurn" class="endTurn">FIN TURNO ▶</button></div>
+<div class="deckBar"><span id="drawCount">📚 Mazo: 0</span><span id="discardCount">♻️ Descarte: 0</span><span id="round">Turno 1</span></div><div id="hand"></div><div id="floatLayer"></div>
+<div id="overlay"><div class="modal" id="modal"></div></div></section></main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const CARDS={
+ strike:{name:'Golpe',type:'attack',cost:1,icon:'⚔️',desc:'Inflige 7 de daño.',dmg:7},
+ guard:{name:'Guardia',type:'skill',cost:1,icon:'🛡️',desc:'Obtienes 6 de bloqueo.',block:6},
+ spark:{name:'Chispa',type:'attack',cost:1,icon:'🔥',desc:'Inflige 5 de daño. Aplica 2 Quemadura.',dmg:5,burn:2},
+ bash:{name:'Impacto',type:'attack',cost:2,icon:'🔨',desc:'Inflige 10 de daño. Aplica 2 Vulnerable.',dmg:10,vuln:2},
+ quick:{name:'Corte veloz',type:'attack',cost:0,icon:'🗡️',desc:'Inflige 4 de daño.',dmg:4},
+ wall:{name:'Muralla',type:'skill',cost:2,icon:'🏰',desc:'Obtienes 15 de bloqueo.',block:15},
+ focus:{name:'Concentración',type:'skill',cost:0,icon:'🔮',desc:'Roba 2 cartas.',draw:2},
+ drain:{name:'Drenaje',type:'attack',cost:2,icon:'🩸',desc:'Inflige 9 de daño. Cura 3 HP.',dmg:9,heal:3},
+ rage:{name:'Furia',type:'power',cost:1,icon:'💢',desc:'Gana +2 Fuerza el resto del combate.',strength:2},
+ charge:{name:'Recarga',type:'skill',cost:0,icon:'⚡',desc:'Obtienes 1 de energía. Se agota.',energy:1,exhaust:true},
+ flare:{name:'Llamarada',type:'attack',cost:2,icon:'☄️',desc:'Inflige 13 de daño. Aplica 3 Quemadura.',dmg:13,burn:3},
+ mirror:{name:'Reflejo',type:'skill',cost:1,icon:'🪞',desc:'Obtienes 4 de bloqueo y robas 1 carta.',block:4,draw:1},
+ tremor:{name:'Terremoto',type:'attack',cost:2,icon:'🌋',desc:'Inflige 15 de daño.',dmg:15}
+};
+const ENEMIES=[
+ {name:'RATA SOMBRÍA',icon:'🐀',hp:29,moves:[{type:'attack',n:7},{type:'defend',n:7},{type:'attack',n:9}]},
+ {name:'GUARDIÁN DEL MUSGO',icon:'🦎',hp:44,moves:[{type:'defend',n:9},{type:'attack',n:12},{type:'burn',n:3},{type:'attack',n:10}]},
+ {name:'HECHICERA DEL VACÍO',icon:'🧛',hp:54,moves:[{type:'burn',n:4},{type:'attack',n:14},{type:'defend',n:10},{type:'attack',n:16}]},
+ {name:'CORAZÓN DEL ABISMO',icon:'🐉',hp:86,moves:[{type:'attack',n:16},{type:'defend',n:14},{type:'attack',n:20},{type:'burn',n:5},{type:'attack',n:18}]}
+];
+const $hand=$('hand'), $overlay=$('overlay');let G=null, busy=false, view='menu';
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){let k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}return a};
+function init(){G={hp:70,maxHp:70,block:0,str:0,burn:0,vuln:0,energy:3,turn:0,room:0,deck:shuffle(['strike','strike','strike','strike','strike','guard','guard','guard','guard','bash']),draw:[],discard:[],hand:[],exhaust:[],foe:null};view='menu';renderMenu()}
+function renderMenu(){show('<div style="font-size:51px">🃏</div><h1>CRÓNICAS<br>DEL ABISMO</h1><p>Un deckbuilder roguelike original.<br>4 combates · 3 energías · 1 vida.</p><button class="choice primary" id="begin">▶ COMENZAR EXPEDICIÓN</button><p class="small">Juega cartas, defiéndete y elige nuevas cartas después de cada victoria.</p>');$('begin').onclick=()=>beginBattle()}
+function show(html){$('modal').innerHTML=html;$overlay.classList.remove('hidden')}
+function close(){ $overlay.classList.add('hidden') }
+function msg(t){$('log').textContent=t}
+function startDeck(){G.draw=shuffle(G.deck.slice());G.discard=[];G.hand=[];G.exhaust=[]}
+function beginBattle(){const e=ENEMIES[G.room];G.foe={name:e.name,icon:e.icon,hp:e.hp,maxHp:e.hp,block:0,burn:0,vuln:0,moves:e.moves,moveIndex:0};G.str=0;G.block=0;G.burn=0;G.vuln=0;G.turn=0;startDeck();$('foeSprite').textContent=e.icon;close();view='battle';busy=false;startTurn()}
+function draw(n){for(let i=0;i<n;i++){if(G.draw.length===0){if(!G.discard.length)break;G.draw=shuffle(G.discard.splice(0));}G.hand.push(G.draw.pop())}}
+function startTurn(){if(view!=='battle')return;G.turn++;G.energy=3;G.block=0;if(G.burn>0){let d=G.burn;G.burn=Math.max(0,G.burn-1);G.hp=Math.max(0,G.hp-d);float('-'+d+' 🔥',true);if(G.hp===0){die();return}}draw(5);msg('Tu turno: juega cartas o termina.');render()}
+function currentMove(){return G.foe.moves[G.foe.moveIndex%G.foe.moves.length]}
+function intentText(){const m=currentMove();return m.type==='attack'?'⚔️ ATAQUE '+m.n:m.type==='defend'?'🛡️ BLOQUEO '+m.n:'🔥 QUEMADURA '+m.n}
+function animate(id,kind){const el=$(id);el.classList.remove('hit','attack');void el.offsetWidth;el.classList.add(kind)}
+function float(text,negative=false){let e=document.createElement('div');e.className='float'+(negative?' negative':'');e.textContent=text;$('floatLayer').appendChild(e);setTimeout(()=>e.remove(),1050)}
+function hurt(target,raw){let amount=Math.max(0,raw);if(target.vuln>0)amount=Math.ceil(amount*1.5);let blocked=Math.min(target.block,amount);target.block-=blocked;let dmg=amount-blocked;target.hp=Math.max(0,target.hp-dmg);return dmg}
+function play(index){if(view!=='battle'||busy)return;const id=G.hand[index],c=CARDS[id];if(!c||G.energy<c.cost)return;G.energy-=c.cost;G.hand.splice(index,1);
+ if(c.dmg){const dmg=hurt(G.foe,c.dmg+G.str);animate('foeSprite','hit');float('-'+dmg,true);msg(c.name+' · '+dmg+' de daño')}
+ if(c.block)G.block+=c.block;
+ if(c.burn)G.foe.burn+=c.burn;
+ if(c.vuln)G.foe.vuln+=c.vuln;
+ if(c.strength)G.str+=c.strength;
+ if(c.energy)G.energy+=c.energy;
+ if(c.heal)G.hp=Math.min(G.maxHp,G.hp+c.heal);
+ if(c.draw)draw(c.draw);
+ if(c.exhaust||c.type==='power')G.exhaust.push(id);else G.discard.push(id);
+ if(G.foe.hp===0){render();winBattle();return}render();
+}
+function endTurn(){if(view!=='battle'||busy)return;busy=true;G.discard.push(...G.hand);G.hand=[];
+ const m=currentMove();G.foe.moveIndex++;
+ if(G.foe.burn>0){const d=G.foe.burn;G.foe.burn=Math.max(0,G.foe.burn-1);hurt(G.foe,d);float('-'+d+' 🔥',true)}
+ if(G.foe.hp<=0){render();busy=false;winBattle();return}
+ if(m.type==='attack'){let dmg=hurt(G,m.n);animate('heroSprite','hit');msg('El enemigo te golpea: -'+dmg+' HP');float('-'+dmg,true)}
+ if(m.type==='defend'){G.foe.block+=m.n;msg('El enemigo ganó '+m.n+' bloqueo')}
+ if(m.type==='burn'){G.burn+=m.n;msg('El enemigo aplica '+m.n+' Quemadura')}
+ G.foe.block=G.foe.block;G.vuln=Math.max(0,G.vuln-1);G.foe.vuln=Math.max(0,G.foe.vuln-1);render();
+ if(G.hp<=0){die();return}
+ setTimeout(()=>{busy=false;startTurn()},420)
+}
+function winBattle(){view='reward';busy=false;if(G.room===ENEMIES.length-1){show('<div style="font-size:55px">🏆</div><h1>¡ABISMO CONQUISTADO!</h1><p>Superaste los cuatro combates y formaste un mazo de '+G.deck.length+' cartas.</p><button class="choice primary" id="again">↻ NUEVA PARTIDA</button>');$('again').onclick=init;return}
+ let pool=Object.keys(CARDS).filter(x=>!['strike','guard','bash'].includes(x));shuffle(pool);let picks=pool.slice(0,3);
+ let html='<div style="font-size:34px">🎁</div><h1>VICTORIA</h1><p>Elige una carta para añadir a tu mazo.</p><div class="pickGrid">';
+ for(let id of picks)html+=cardMarkup(id,-1,true);
+ html+='</div><button class="choice" id="skip">Omitir recompensa</button><p class="small">Próxima sala: '+ENEMIES[G.room+1].name+'</p>';
+ show(html);document.querySelectorAll('.pickGrid [data-id]').forEach(b=>b.onclick=()=>takeReward(b.dataset.id));$('skip').onclick=()=>takeReward(null)
+}
+function takeReward(id){if(id)G.deck.push(id);view='rest';G.room++;show('<div style="font-size:45px">🔥</div><h1>CAMPAMENTO</h1><p>Antes de la próxima sala, descansa o entrena.</p><button id="heal" class="choice primary">❤️ Descansar · Recuperar 18 HP</button><button id="upgrade" class="choice">⚔️ Entrenar · +5 HP máximo</button><p class="small">Siguiente enemigo: '+ENEMIES[G.room].name+'</p>');
+ $('heal').onclick=()=>{G.hp=Math.min(G.maxHp,G.hp+18);beginBattle()};$('upgrade').onclick=()=>{G.maxHp+=5;G.hp+=5;beginBattle()}
+}
+function die(){view='dead';busy=false;show('<div style="font-size:55px">💀</div><h1>FIN DE LA EXPEDICIÓN</h1><p>Llegaste hasta la sala '+(G.room+1)+' de '+ENEMIES.length+'.</p><button class="choice primary" id="retry">↻ REINTENTAR</button>');$('retry').onclick=init}
+function cardMarkup(id,index,isReward=false){const c=CARDS[id],el=document.createElement('button');el.className='card '+c.type;el.innerHTML='<span class="cost">'+c.cost+'</span><span class="cardIcon">'+c.icon+'</span><span class="cardName">'+c.name+'</span><span class="cardDesc">'+c.desc+'</span><span class="cardTag">'+(c.type==='attack'?'ATAQUE':c.type==='power'?'PODER':'HABILIDAD')+'</span>';if(isReward){el.dataset.id=id}else{el.dataset.index=index;if(c.cost>G.energy)el.classList.add('unplayable');el.disabled=c.cost>G.energy||busy;el.onclick=()=>play(index)}return el.outerHTML}
+function render(){if(!G||!G.foe)return;
+ $('progress').textContent='ACTO 1 · SALA '+(G.room+1)+'/'+ENEMIES.length;
+ $('heroHp').textContent=G.hp+' / '+G.maxHp+' HP'+(G.block?' · 🛡 '+G.block:'');$('foeHp').textContent=G.foe.hp+' / '+G.foe.maxHp+' HP'+(G.foe.block?' · 🛡 '+G.foe.block:'');
+ $('heroBar').style.width=(100*G.hp/G.maxHp)+'%';$('foeBar').style.width=(100*G.foe.hp/G.foe.maxHp)+'%';
+ $('heroStatus').textContent=[G.str?'💪 '+G.str:'',G.burn?'🔥 '+G.burn:'',G.vuln?'💔 '+G.vuln:''].filter(Boolean).join('  ')||' ';
+ $('foeStatus').textContent=[G.foe.burn?'🔥 '+G.foe.burn:'',G.foe.vuln?'💔 '+G.foe.vuln:''].filter(Boolean).join('  ')||' ';
+ $('foeName').textContent=G.foe.name;$('foeIntent').textContent=intentText();
+ $('energy').textContent='⚡ '+G.energy+'/3';$('drawCount').textContent='📚 Mazo: '+G.draw.length;$('discardCount').textContent='♻️ Descarte: '+G.discard.length;$('round').textContent='Turno '+G.turn;
+ $hand.innerHTML=G.hand.map((id,i)=>cardMarkup(id,i)).join('');
+ $hand.querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>play(Number(b.dataset.index)));
+ $('endTurn').disabled=busy||view!=='battle';
+}
+$('endTurn').onclick=endTurn;init();
+})();
+</script></body></html>
