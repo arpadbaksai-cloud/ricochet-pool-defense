@@ -243,7 +243,7 @@ function updatePlacementGuide(){
 }
 function startSlotPlacement(){
  if(slotPhase!=='reveal')return;
- slotPhase='place';mode='placing';slotHover=null;$('slotModal').classList.add('hide');$('slotPlacement').classList.remove('hide');
+ slotPhase='place';mode='placing';slotHover=null;try{dragTutorialActive=localStorage.getItem('ricochet-free-placement-v8')!=='1'}catch(e){dragTutorialActive=true}$('slotModal').classList.add('hide');$('slotPlacement').classList.remove('hide');
  $('slotPlacementLabel').textContent=towersDef[slotWinner].icon+' '+towersDef[slotWinner].name+' · ELIGE UN LUGAR';
  hud();updatePlacementGuide();
 }
@@ -254,7 +254,7 @@ function placeTower(i,p){
  if(!validTower(p)){message('Puedes elegir cualquier zona libre fuera del camino');const g=$('placementGuide');g.classList.remove('invalidPlacement');void g.offsetWidth;g.classList.add('invalidPlacement');return}
  const d=towersDef[i];towers.push({type:i,x:p.x,y:p.y,angle:-Math.PI/2,cd:0,level:1,bornAt:visualClock});selectedTower=towers.at(-1);slotBornFx.push({x:p.x,y:p.y,color:d.color,start:visualClock});
  slotPhase=null;slotWinner=-1;slotHover=null;$('slotPlacement').classList.add('hide');$('placementGuide').classList.add('hide');mode=slotPreviousMode;
- if(dragTutorialActive){dragTutorialActive=false;try{localStorage.setItem('ricochet-slot-tutorial-v7','1')}catch(e){}$('dragTutorial').classList.add('hide')}
+ if(dragTutorialActive){dragTutorialActive=false;try{localStorage.setItem('ricochet-slot-tutorial-v7','1');localStorage.setItem('ricochet-free-placement-v8','1')}catch(e){}$('dragTutorial').classList.add('hide')}
  hud();sound(630,.13);sound(1050,.18);spark(p.x,p.y,d.color,42);message(`${d.icon} ${d.name} desplegada`);
 }
 $('slotBuy').onclick=buySlot;$('slotPlace').onclick=startSlotPlacement;$('slotRefund').onclick=refundSlot;
