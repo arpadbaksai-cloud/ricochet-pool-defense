@@ -122,31 +122,24 @@
 #slotPlacement button{pointer-events:auto}
 #placementTip{font-size:11px}
 @media(prefers-reduced-motion:reduce){#slotCard.slotRevealed,#slotCard.slotRevealed #slotEmoji,#slotBuy.slotUnlocked{animation:none}}
+
+/* Minimal start menu and compact centered tower purchase */
+#titleScreen{background:radial-gradient(ellipse at 50% 34%,#14374a 0%,#081728 62%,#040b17 100%)}
+#titleScreen .titleInner{gap:43px!important;width:min(360px,100%);justify-content:center}
+#titleScreen .titleLogo{font-size:clamp(47px,12vw,65px);line-height:.94;margin:0;text-align:center;font-weight:1000;letter-spacing:.012em}
+#titleScreen .titleLogo span{font-size:.83em;margin-top:9px}
+#titlePlay{display:block;width:min(245px,75vw);min-height:57px;font-size:19px;font-weight:950;letter-spacing:.12em;border-radius:15px}
+#slotBuy{width:50%!important;max-width:255px;min-width:155px;margin:4px auto 2px;display:block;min-height:46px;font-size:14px;font-weight:900;white-space:nowrap;border-radius:13px;letter-spacing:0}
+@media(max-width:350px){#slotBuy{min-width:145px;font-size:12px}}
 </style></head><body><div id="app">
 <section id="levelMap" class="hide" aria-label="Mapa de niveles">
   <div class="mapTop"><div><h2>✦ RICOCHAT WORLD</h2><p>Avanza por el camino · supera cada etapa</p></div><button id="closeMap">✕</button></div>
   <div id="mapScroll"><div id="levelTrack"></div></div>
 </section>
-<section id="titleScreen" aria-label="Pantalla de inicio"><button id="titleSettings" aria-label="Configuración">⚙️</button><div id="settingsPanel" class="hide"><h3>⚙️ AJUSTES</h3><button id="settingsSound">🔊 Sonido activado</button><button id="settingsHelp">❔ Cómo jugar</button><button id="settingsClose">✕ Cerrar</button></div>
- <div class="titleStars"></div>
- <div class="titleInner">
-  
-  <div class="titleLogo">RICOCHAT<span>DEFENSE</span></div>
-  
-  <div class="titleArt" aria-hidden="true">
-   <svg class="titleRicochet" viewBox="0 0 330 250" preserveAspectRatio="none"><path d="M47 184 L269 50 L299 198 L177 220" fill="none" stroke="#60ffed" stroke-width="3" stroke-dasharray="9 11" opacity=".84"/><path d="M48 183 L110 145" fill="none" stroke="#ffffff" stroke-width="7" opacity=".45"/></svg>
-   <div class="titleBall one">8</div><div class="titleBall two">★</div><div class="titleBall three">✦</div>
-  </div>
-  <div class="titleActions">
-   <button id="titlePlay">▶ JUGAR</button>
-   <div class="titleSecondary hide"><button id="titleLevels">🗺 NIVELES</button><button id="titleEditor">🛠 EDITOR</button></div>
-  </div>
-  
- </div>
-</section>
+<section id="titleScreen" aria-label="Pantalla de inicio"><div class="titleInner"><h1 class="titleLogo">RICOCHAT<span>DEFENSE</span></h1><button id="titlePlay">▶ JUGAR</button></div></section>
 <div id="boardBox"><canvas id="board" aria-label="Tablero de juego y editor de etapas"></canvas><div id="gameHud"><span>❤ <strong id="hp">15</strong></span><span>🌊 <strong id="wave">1</strong></span><strong id="score" class="hide">0</strong></div><button id="pauseBtn" aria-label="Pausar juego">⏸</button><button id="waveBtn" class="primary">▶ HORDA 1</button><div id="dragTutorial" class="hide"><span>🎰</span><span class="tutorialArrow">↓</span></div><div id="slotModal" class="hide"><div id="slotCard"><h2 id="slotHeading">🎰 TORRE SORPRESA</h2><div id="slotEmoji">🎱</div><strong id="slotTowerName">GIRANDO...</strong><p id="slotInfo">La suerte decide tu torre</p><button id="slotPlace" class="primary hide">📍 ELEGIR DÓNDE PONERLA</button></div></div><div id="slotPlacement" class="hide"><span id="slotPlacementLabel">ELIGE DÓNDE COLOCARLA</span><button id="slotRefund">↩ Cancelar</button></div><div id="placementGuide" class="hide" aria-hidden="true"><div id="placementTarget"></div><div id="placementHand">👆</div><span id="placementTip">TOCA AQUÍ</span></div><div id="modeTag" class="modeTag"></div><div id="overlay"><div class="dialog"><h2 id="dialogTitle">🎱 RICOCHAT DEFENSE</h2><p id="dialogText">Coloca torres arrastrándolas desde abajo. Disparan automáticamente: desliza sobre una torre para orientar su puntería. Usa los rebotes para proteger el núcleo.</p><div id="dialogExtra"></div><div class="dialogActions"><button id="dialogAction" class="primary">▶ EMPEZAR</button><button id="dialogSecondary" class="hide">Cancelar</button></div></div></div></div>
 <div id="editorPanel"><div class="editRow"><label for="stageName">ETAPA</label><input id="stageName" maxlength="42" placeholder="Nombre de la etapa"><label for="stageHp">❤</label><input id="stageHp" type="number" min="1" max="99" value="15"><label for="stageMoney">🪙</label><input id="stageMoney" type="number" min="0" max="9999" value="260"></div><div class="editTools"><button data-tool="path" class="active">〰 Ruta</button><button data-tool="bumper">◉ Rebote</button><button data-tool="erase">⌫ Borrar</button><button data-tool="move">✥ Mover</button></div><div class="small" id="editHelp">Ruta: toca el tablero para añadir puntos en orden, desde entrada hasta base. Mínimo 2.</div><div class="editRow"><label>CONFIGURAR OLEADA</label><select id="editWave"></select><button id="copyWave">↳ Copiar a todas</button></div><div class="small">ENEMIGOS DE ESTA OLEADA (10 tipos):</div><div id="waveConfig"></div><div class="editRow"><label>OLEADAS</label><input id="stageWaves" type="number" min="1" max="25" value="5"><button id="saveStage" class="primary">💾 Guardar</button><button id="testStage">▶ Probar</button></div><div class="editRow"><button id="loadStage">📂 Etapas</button><button id="newStage">＋ Nueva</button><button id="exportStage">⇩ JSON</button><button id="importStage">⇧ JSON</button><button id="leaveEditor">✕ Salir</button></div><input id="importFile" type="file" accept=".json,application/json" hidden></div>
-<div id="bottom"><div id="trayWallet"><span>🪙 <strong id="money">0</strong></span><span>🎰 TORRE ALEATORIA</span></div><button id="slotBuy" class="primary">🎰 COMPRAR TORRE SORPRESA</button><div id="trayHeading" class="sectionLabel hide"><span>TORRES</span><span id="towerHint">10 TIPOS</span></div><div class="towerTray hide" id="towerTray"></div><div class="bar hide"><button id="mapBtn">🗺 NIVELES</button><button id="editBtn">🛠 Editor</button><button id="stagesBtn">🗺 Etapas</button><button id="muteBtn">🔊</button></div><div class="status" id="status">Arrastra una torre desde abajo · Apunta deslizando en el tablero</div></div></div><div id="dragGhost"></div>
+<div id="bottom"><div id="trayWallet"><span>🪙 <strong id="money">0</strong></span><span>🎰 TORRE ALEATORIA</span></div><button id="slotBuy" class="primary">NUEVA TORRE</button><div id="trayHeading" class="sectionLabel hide"><span>TORRES</span><span id="towerHint">10 TIPOS</span></div><div class="towerTray hide" id="towerTray"></div><div class="bar hide"><button id="mapBtn">🗺 NIVELES</button><button id="editBtn">🛠 Editor</button><button id="stagesBtn">🗺 Etapas</button><button id="muteBtn">🔊</button></div><div class="status" id="status">Arrastra una torre desde abajo · Apunta deslizando en el tablero</div></div></div><div id="dragGhost"></div>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('board'),ctx=canvas.getContext('2d'),GW=420,GH=720,TAU=Math.PI*2,STORE='ricochet-portrait-editor-v4',GRID=24;
@@ -209,7 +202,7 @@ function hud(){
  $('hp').textContent=hp;$('money').textContent=money;$('wave').textContent=`${wave}/${stage.waves}`;$('score').textContent=score;
  $('waveBtn').disabled=mode!=='ready';$('waveBtn').textContent=mode==='ready'?`▶ HORDA ${wave}`:'▶ HORDA';$('waveBtn').classList.toggle('hide',mode!=='ready'||dragTutorialActive);
  $('pauseBtn').classList.toggle('hide',editing||!!slotPhase);
- const btn=$('slotBuy');btn.textContent=money<rollCost()?`🔒 GANA ${rollCost()-money} 🪙 MÁS`:`🎰 TORRE SORPRESA · ${rollCost()} 🪙`;btn.disabled=editing||!!slotPhase||money<rollCost()||!['ready','playing'].includes(mode);
+ const btn=$('slotBuy');btn.textContent=money<rollCost()?`NUEVA TORRE · ${rollCost()} 🪙`:`NUEVA TORRE · ${rollCost()} 🪙`;btn.disabled=editing||!!slotPhase||money<rollCost()||!['ready','playing'].includes(mode);
  btn.classList.toggle('slotAvailable',!btn.disabled);const canBuy=!btn.disabled;if(canBuy&&!rollWasAvailable){btn.classList.remove('slotUnlocked');void btn.offsetWidth;btn.classList.add('slotUnlocked');sound(930,.13);message('🎰 ¡Torre disponible!')}rollWasAvailable=canBuy;
 }
 function renderTray(){hud()}
@@ -338,17 +331,15 @@ canvas.addEventListener('pointerup',e=>{if(!boardDrag)return;const x=boardDrag;b
 for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>setTool(b.dataset.tool);$('editWave').onchange=e=>{syncEditor();editorWave=+e.target.value;renderWaveConfig()};$('stageWaves').onchange=()=>{syncEditor();renderWaveConfig()};$('copyWave').onclick=()=>{syncEditor();for(let j=0;j<stage.waves;j++)stage.waveConfigs[j]=[...stage.waveConfigs[editorWave]];message('Configuración copiada a todas las oleadas')};$('saveStage').onclick=saveStage;$('newStage').onclick=newStage;$('loadStage').onclick=()=>stagePicker(true);$('testStage').onclick=()=>{syncEditor();try{const test=validateStage(stage);resetGame(test);showDialog('🧪 PRUEBA DE ETAPA','Esta partida de prueba no reemplaza una etapa guardada.','▶ JUGAR',()=>{mode='ready';hud()})}catch(e){message(e.message)}};$('leaveEditor').onclick=()=>{editing=false;resetGame(stage);message('Editor cerrado. Para conservar cambios, usa Guardar.')};$('exportStage').onclick=()=>{syncEditor();try{const obj=validateStage(stage),blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ricochet-'+(obj.name.replace(/[^a-z0-9]+/gi,'-').toLowerCase())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);message('Archivo JSON exportado')}catch(e){message(e.message)}};$('importStage').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());openEditor(validateStage(parsed),-1);message('Etapa importada. Pulsa Guardar para añadirla al juego.')}catch(err){message('Error en JSON: '+err.message)}e.target.value=''};
 $('mapBtn').onclick=openLevelMap;$('closeMap').onclick=closeLevelMap;
 $('editBtn').onclick=()=>{if(editing){$('leaveEditor').click()}else openEditor(stage,-1)};$('stagesBtn').onclick=()=>stagePicker();$('waveBtn').onclick=startWave;$('pauseBtn').onclick=()=>{if(editing)return;const before=mode;if(before==='playing'||before==='ready')pausedFrom=before;showDialog('⏸ JUEGO EN PAUSA','Puedes continuar, ir al mapa o cambiar el sonido.','▶ CONTINUAR',()=>{mode=pausedFrom;$('pauseBtn').textContent='⏸';hud()},{text:'🗺 NIVELES',fn:()=>{mode='ready';openLevelMap()}});$('pauseBtn').textContent='⏸';hud()};$('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊'};
-$('titleSettings').onclick=()=>{$('settingsPanel').classList.toggle('hide')};$('settingsClose').onclick=()=>{$('settingsPanel').classList.add('hide')};$('settingsSound').onclick=()=>{$('muteBtn').click();$('settingsSound').textContent=muted?'🔇 Sonido desactivado':'🔊 Sonido activado'};$('settingsHelp').onclick=()=>{alert('Compra una torre sorpresa. La partida se detiene y una mano animada te muestra dónde puedes instalarla. Toca cualquier lugar libre para colocar la torre.');};
 window.addEventListener('resize',resize);if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='playing'){mode='paused';$('pauseBtn').textContent='▶ Seguir'}});window.addEventListener('keydown',e=>{if(e.code==='Space'&&!editing){e.preventDefault();$('pauseBtn').click()}});
 resetGame(stage);resize();requestAnimationFrame(frame);hideDialog();
-const hideTitle=()=>{$('titleScreen').classList.add('hide');$('settingsPanel').classList.add('hide')};
+const hideTitle=()=>{$('titleScreen').classList.add('hide')};
 const showFirstTutorial=()=>{
  let seen=false;try{seen=localStorage.getItem('ricochet-tutorial-v5')==='1'}catch(e){}
  if(seen){openLevelMap();return}
  showDialog('🎱 CÓMO JUGAR','Compra torres sorpresa y sigue la mano para instalarlas. Defenderán automáticamente durante las hordas.','▶ IR A NIVELES',()=>{try{localStorage.setItem('ricochet-tutorial-v5','1')}catch(e){}openLevelMap()});
 };
 $('titlePlay').onclick=()=>{hideTitle();showFirstTutorial()};
-$('titleLevels').onclick=()=>{hideTitle();openLevelMap()};
-$('titleEditor').onclick=()=>{hideTitle();openEditor(stage,-1)};
+
 })();
 </script></body></html>
